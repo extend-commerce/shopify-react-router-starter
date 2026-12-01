@@ -8,6 +8,9 @@ it's never deployed.)
 
 ## One-time environment setup
 
+`./scripts/setup.sh` (mode 2, "new project") does everything in this section and in
+[One-time GitHub setup](#one-time-github-setup). The manual steps follow.
+
 Each environment needs its own D1 database and its own copy of the `SHOPIFY_API_SECRET` secret
 before its first deploy:
 

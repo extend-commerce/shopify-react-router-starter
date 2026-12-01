@@ -2,6 +2,14 @@
 
 This guide will walk you through setting up and running the Shopify React Router Starter locally.
 
+> [!TIP]
+> **Run the setup wizard instead of following this by hand:** `./scripts/setup.sh`. It walks you
+> through each step and asks for each value. Choose mode 1 to join an existing project (tools,
+> install, your own dev app, local DB, first run). Choose mode 2 for a new project from this
+> template: it also creates the staging and production Shopify apps, Cloudflare D1 databases and
+> Worker secrets, and the GitHub environments, secrets and branch protection. It also rewrites the
+> committed config to match.
+
 ## Prerequisites
 
 - [Node.js](https://nodejs.org/) (version specified in `.node-version` file)
