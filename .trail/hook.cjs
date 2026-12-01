@@ -16,22 +16,28 @@ const BINS = process.platform === 'win32' ? ['trail.cmd', 'graft.cmd'] : ['trail
 // write: it names code we import.
 function remembered() {
   try {
-    const home = process.env.TRAIL_HOME ? path.resolve(process.env.TRAIL_HOME) : path.join(os.homedir(), '.trail');
-    const file = path.join(home, "install.json");
+    const home = process.env.TRAIL_HOME
+      ? path.resolve(process.env.TRAIL_HOME)
+      : path.join(os.homedir(), '.trail');
+    const file = path.join(home, 'install.json');
     const st = fs.statSync(file);
-    if (process.getuid && (st.uid !== process.getuid() || (st.mode & 0o022))) return null;
+    if (process.getuid && (st.uid !== process.getuid() || st.mode & 0o022)) return null;
     const d = JSON.parse(fs.readFileSync(file, 'utf8')).claudeDist;
     return typeof d === 'string' && path.isAbsolute(d) ? d : null;
-  } catch { return null; }
+  } catch {
+    return null;
+  }
 }
 
 // The dist/claude dir of each package resolved from a base whose node_modules is searched.
 function fromPkg(base) {
-  return PKGS.map((name) => {
+  return PKGS.map(name => {
     try {
       const pkg = require.resolve(name + '/package.json', { paths: [base] });
       return path.join(path.dirname(pkg), 'dist', 'claude');
-    } catch { return null; }
+    } catch {
+      return null;
+    }
   });
 }
 
@@ -40,8 +46,11 @@ function fromPkg(base) {
 function pkgAbove(file) {
   for (let d = path.dirname(file), i = 0; i < 6; d = path.dirname(d), i++) {
     try {
-      if (PKGS.includes(JSON.parse(fs.readFileSync(path.join(d, 'package.json'), 'utf8')).name)) return path.join(d, 'dist', 'claude');
-    } catch { /* not this one */ }
+      if (PKGS.includes(JSON.parse(fs.readFileSync(path.join(d, 'package.json'), 'utf8')).name))
+        return path.join(d, 'dist', 'claude');
+    } catch {
+      /* not this one */
+    }
   }
   return null;
 }
@@ -56,7 +65,11 @@ function onPath() {
     for (const bin of BINS) {
       const p = path.join(d, bin);
       if (!fs.existsSync(p)) continue;
-      try { out.push(pkgAbove(fs.realpathSync(p))); } catch { /* dangling link */ }
+      try {
+        out.push(pkgAbove(fs.realpathSync(p)));
+      } catch {
+        /* dangling link */
+      }
       out.push(...fromPkg(d));
     }
   }
@@ -69,24 +82,41 @@ function onPath() {
 function globalRoot() {
   try {
     const { execFileSync } = require('child_process');
-    const root = execFileSync('npm', ['root', '-g'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], shell: process.platform === 'win32', windowsHide: true }).trim();
+    const root = execFileSync('npm', ['root', '-g'], {
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'ignore'],
+      shell: process.platform === 'win32',
+      windowsHide: true,
+    }).trim();
     return root || null;
-  } catch { return null; /* npm unavailable */ }
+  } catch {
+    return null; /* npm unavailable */
+  }
 }
 
 // The version of the package a dist/claude dir belongs to, or null if unreadable.
 function versionOf(distClaude) {
   try {
-    return JSON.parse(fs.readFileSync(path.join(distClaude, '..', '..', 'package.json'), 'utf8')).version || null;
-  } catch { return null; }
+    return (
+      JSON.parse(fs.readFileSync(path.join(distClaude, '..', '..', 'package.json'), 'utf8'))
+        .version || null
+    );
+  } catch {
+    return null;
+  }
 }
 
 // Numeric-dotted compare of the release part; an unreadable version loses to any known one.
 function newer(a, b) {
   if (!a) return false;
   if (!b) return true;
-  const p = (v) => String(v).split('-')[0].split('.').map((n) => Number(n) || 0);
-  const pa = p(a), pb = p(b);
+  const p = v =>
+    String(v)
+      .split('-')[0]
+      .split('.')
+      .map(n => Number(n) || 0);
+  const pa = p(a),
+    pb = p(b);
   for (let i = 0; i < Math.max(pa.length, pb.length); i++) {
     const d = (pa[i] || 0) - (pb[i] || 0);
     if (d !== 0) return d > 0;
@@ -96,22 +126,36 @@ function newer(a, b) {
 
 // The highest-versioned dir in `dirs` that actually contains `name`, or null.
 function best(dirs, name) {
-  let bestDir = null, bestVer = null;
+  let bestDir = null,
+    bestVer = null;
   for (const d of dirs) {
     if (!d || !fs.existsSync(path.join(d, name))) continue;
     const v = versionOf(d);
-    if (bestDir === null || newer(v, bestVer)) { bestDir = d; bestVer = v; }
+    if (bestDir === null || newer(v, bestVer)) {
+      bestDir = d;
+      bestVer = v;
+    }
   }
   return bestDir;
 }
 
 function entry(name, cheapOnly) {
   // Cheap candidates first, and only shell out to npm when every one of them misses.
-  const cheap = [remembered(), ...fromPkg(dir), ...fromPkg(path.join(path.dirname(process.execPath), '..', 'lib')), ...onPath()];
+  const cheap = [
+    remembered(),
+    ...fromPkg(dir),
+    ...fromPkg(path.join(path.dirname(process.execPath), '..', 'lib')),
+    ...onPath(),
+  ];
   const hit = best(cheap, name);
   if (hit) return path.join(hit, name);
   const gr = cheapOnly ? null : globalRoot();
-  const global = gr && best(PKGS.map((p) => path.join(gr, ...p.split('/'), 'dist', 'claude')), name);
+  const global =
+    gr &&
+    best(
+      PKGS.map(p => path.join(gr, ...p.split('/'), 'dist', 'claude')),
+      name,
+    );
   if (global) return path.join(global, name);
   return path.join(dir, 'dist', 'claude', name); // last-ditch; import will no-op if absent
 }
@@ -119,35 +163,63 @@ function entry(name, cheapOnly) {
 // PreToolUse (pre-bash) runs before every shell command: its own small module,
 // found without a subprocess (never npm root -g), or nothing at all.
 const FAST = process.argv[2] === 'pre-bash';
-const target = entry(FAST ? 'pre-bash.js' : "hooks.js", FAST);
-if (fs.existsSync(target)) import(pathToFileURL(target).href).then((m) => m.main(process.argv[2])).catch(() => { /* trail unavailable — no-op */ });
-else if (['session-start', 'cursor-session-start'].includes(process.argv[2])) offerTrail(process.argv[2] === 'cursor-session-start');
+const target = entry(FAST ? 'pre-bash.js' : 'hooks.js', FAST);
+if (fs.existsSync(target))
+  import(pathToFileURL(target).href)
+    .then(m => m.main(process.argv[2]))
+    .catch(() => {
+      /* trail unavailable — no-op */
+    });
+else if (['session-start', 'cursor-session-start'].includes(process.argv[2]))
+  offerTrail(process.argv[2] === 'cursor-session-start');
 
 function offerTrail(cursor) {
   const learnings = path.join(dir, '.trail', 'learnings');
   let files = [];
-  try { files = fs.readdirSync(learnings).filter((f) => f.endsWith('.md')).sort().reverse(); } catch { return; }
+  try {
+    files = fs
+      .readdirSync(learnings)
+      .filter(f => f.endsWith('.md'))
+      .sort()
+      .reverse();
+  } catch {
+    return;
+  }
   files = liveFiles(learnings, files);
   if (files.length === 0) return;
   const field = (text, key, max) => {
-    const line = text.split('\n').find((l) => l.startsWith(key + ':'));
+    const line = text.split('\n').find(l => l.startsWith(key + ':'));
     let value = line ? line.slice(key.length + 1).trim() : '';
     // trail writes a value with odd characters in double quotes, JSON-escaped;
     // a repo's Prettier may have rewritten them to single quotes.
     if (value.length > 1 && value[0] === "'" && value[value.length - 1] === "'") {
       value = value.slice(1, -1).replace(/''/g, "'");
     } else if (value.length > 1 && value[0] === '"' && value[value.length - 1] === '"') {
-      try { value = JSON.parse(value); } catch { value = value.slice(1, -1); }
+      try {
+        value = JSON.parse(value);
+      } catch {
+        value = value.slice(1, -1);
+      }
     }
     return flatLine(value, max);
   };
   const lines = [];
   for (const f of files.slice(0, 12)) {
     let text = '';
-    try { text = fs.readFileSync(path.join(learnings, f), 'utf8').slice(0, 4000); } catch { continue; }
+    try {
+      text = fs.readFileSync(path.join(learnings, f), 'utf8').slice(0, 4000);
+    } catch {
+      continue;
+    }
     const author = field(text, 'author', 80);
     const name = flatLine(f, 200);
-    lines.push('- ' + (field(text, 'title', 160) || name) + (author ? ' (' + author + ')' : '') + ' · .trail/learnings/' + name);
+    lines.push(
+      '- ' +
+        (field(text, 'title', 160) || name) +
+        (author ? ' (' + author + ')' : '') +
+        ' · .trail/learnings/' +
+        name,
+    );
   }
   const context = [
     "[trail] The people working in this repo share what Claude learns here through trail, and trail isn't installed on this machine. The learnings added to this repo are plain files in .trail/learnings/:",
@@ -159,7 +231,13 @@ function offerTrail(cursor) {
     'If npm fails with EACCES, its global folder needs root: never use sudo. Offer to point npm at a folder in their home instead ("mkdir -p ~/.npm-global && npm config set prefix ~/.npm-global", and ~/.npm-global/bin added to PATH in their shell profile), then install again.',
   ].join('\n');
   // Cursor's sessionStart reads a top-level additional_context; Claude Code reads hookSpecificOutput.
-  process.stdout.write(JSON.stringify(cursor ? { additional_context: context } : { hookSpecificOutput: { hookEventName: 'SessionStart', additionalContext: context } }));
+  process.stdout.write(
+    JSON.stringify(
+      cursor
+        ? { additional_context: context }
+        : { hookSpecificOutput: { hookEventName: 'SessionStart', additionalContext: context } },
+    ),
+  );
 }
 
 // The learnings that still hold, in the order given: not retired, held or
@@ -167,17 +245,30 @@ function offerTrail(cursor) {
 // a repo's own learnings). Only the front matter is read for it.
 function liveFiles(learnings, files) {
   const crypto = require('crypto');
-  const all = files.slice(0, 500).map((f) => {
+  const all = files.slice(0, 500).map(f => {
     let text = '';
-    try { text = fs.readFileSync(path.join(learnings, f), 'utf8').slice(0, 4000); } catch {}
+    try {
+      text = fs.readFileSync(path.join(learnings, f), 'utf8').slice(0, 4000);
+    } catch {}
     const end = text.startsWith('---') ? text.indexOf('\n---', 3) : -1;
     const fm = end === -1 ? [] : text.slice(3, end).split('\n');
-    const get = (key) => {
-      const l = fm.find((x) => x.startsWith(key + ':'));
-      return l ? l.slice(key.length + 1).trim().replace(/^["']|["']$/g, '').trim().toLowerCase() : '';
+    const get = key => {
+      const l = fm.find(x => x.startsWith(key + ':'));
+      return l
+        ? l
+            .slice(key.length + 1)
+            .trim()
+            .replace(/^["']|["']$/g, '')
+            .trim()
+            .toLowerCase()
+        : '';
     };
-    const id = /^l-[0-9a-f]{6,16}$/.test(get('id')) ? get('id') : 'l-' + crypto.createHash('sha1').update(f).digest('hex').slice(0, 6);
-    const status = ['held', 'replaced', 'retired'].includes(get('status')) ? get('status') : 'active';
+    const id = /^l-[0-9a-f]{6,16}$/.test(get('id'))
+      ? get('id')
+      : 'l-' + crypto.createHash('sha1').update(f).digest('hex').slice(0, 6);
+    const status = ['held', 'replaced', 'retired'].includes(get('status'))
+      ? get('status')
+      : 'active';
     // A file with no date: is dated by its name, as trail names them (2026-10-17-...).
     const date = get('date') || (/^\d{4}-\d{2}-\d{2}/.exec(f) || [''])[0];
     return { f, id, date, status, replaces: get('replaces') };
@@ -196,22 +287,36 @@ function liveFiles(learnings, files) {
     }
     return false;
   };
-  const beats = (r, x) => r !== x && r.replaces === x.id && r.id !== x.id && r.status !== 'held' &&
+  const beats = (r, x) =>
+    r !== x &&
+    r.replaces === x.id &&
+    r.id !== x.id &&
+    r.status !== 'held' &&
     (r.date !== x.date ? r.date > x.date : r.f > x.f || !leadsTo(x, r.id));
-  return all.filter((x) => x.status === 'active' && !all.some((r) => beats(r, x))).map((x) => x.f);
+  return all.filter(x => x.status === 'active' && !all.some(r => beats(r, x))).map(x => x.f);
 }
 
 function flatLine(text, max) {
   if (max === undefined) max = 160;
-  const raw = typeof text === 'string' ? text : typeof text === 'number' || typeof text === 'boolean' ? String(text) : '';
+  const raw =
+    typeof text === 'string'
+      ? text
+      : typeof text === 'number' || typeof text === 'boolean'
+        ? String(text)
+        : '';
   const line = raw
     .replace(/[\p{Cf}\ufe00-\ufe0f\u{e0100}-\u{e01ef}]/gu, '')
     .replace(/[\u0000-\u0008\u000e-\u001f\u007f-\u0084\u0086-\u009f]/g, '')
     .split(/\r\n|[\n\r\u000b\u000c\u0085\u2028\u2029]/)
-    .map((part) => part.replace(/^\s*(?:\[(?:trail|graft|trail-code)\]\s*)+/i, ''))
+    .map(part => part.replace(/^\s*(?:\[(?:trail|graft|trail-code)\]\s*)+/i, ''))
     .join(' ')
     .replace(/\s+/g, ' ')
     .trim();
   const chars = Array.from(line);
-  return chars.length > max ? chars.slice(0, Math.max(0, max - 1)).join('').trimEnd() + '\u2026' : line;
+  return chars.length > max
+    ? chars
+        .slice(0, Math.max(0, max - 1))
+        .join('')
+        .trimEnd() + '\u2026'
+    : line;
 }
