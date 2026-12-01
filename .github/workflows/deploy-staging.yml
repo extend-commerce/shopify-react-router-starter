@@ -31,5 +31,5 @@ jobs:
           # Shopify CLI bakes this into extension bundles. Without it they crash on "process is not defined".
           APP_URL: https://shopify-react-router-starter-staging.personal-93c.workers.dev
         run: >-
-          pnpm exec shopify app deploy --config staging --allow-updates --no-input
+          pnpm exec shopify app deploy --config staging --allow-updates --no-input --allow-deletes
           --source-control-url "${{ github.server_url }}/${{ github.repository }}/commit/${{ github.sha }}"
