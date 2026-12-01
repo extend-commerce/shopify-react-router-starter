@@ -22,6 +22,7 @@
     "builtin": true
   },
   "ignorePatterns": [
+    ".trail",
     "node_modules",
     "build",
     "dist",
