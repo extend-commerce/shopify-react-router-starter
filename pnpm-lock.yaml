@@ -264,8 +264,8 @@ importers:
         specifier: ^0.7.3
         version: 0.7.3
       '@shopify/cli':
-        specifier: ^5.0.0
-        version: 5.0.0
+        specifier: ^5.1.0
+        version: 5.1.0
       '@shopify/polaris-types':
         specifier: ^1.1.0
         version: 1.1.0
@@ -2844,8 +2844,8 @@ packages:
   '@shopify/app-bridge-types@0.7.3':
     resolution: {integrity: sha512-zhLsMVRNNjwwLmvHPLWfKr5tRtAsr+rN7J4b6DCFMwVku2Q+zbo2DnSLnmouLBcGZrb3r6+d9vmQ4IbdXZ/Hkg==}
 
-  '@shopify/cli@5.0.0':
-    resolution: {integrity: sha512-RdXZOQiWDZjXu71UOwJMnSRSAwdNAJTxq7berHbQKTgD7yB53YUdvZbWLaflhJOO5Jdw50KKP8jchmJTBDp2hA==}
+  '@shopify/cli@5.1.0':
+    resolution: {integrity: sha512-FAvtwU8w5In9Hc5CydRBBNgZcmXkctjcjJTgtjP4tAvp/WlKflcS2etxrQoYxMXXQgCFVd1cPtx6udxnX2d4mA==}
     engines: {node: '>=22.12.0'}
     os: [darwin, linux, win32]
     hasBin: true
@@ -7300,7 +7300,7 @@ snapshots:
     dependencies:
       '@standard-schema/spec': 1.1.0
 
-  '@shopify/cli@5.0.0':
+  '@shopify/cli@5.1.0':
     dependencies:
       '@ast-grep/napi': 0.43.0
       clipboardy: 4.0.0
