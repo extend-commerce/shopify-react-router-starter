@@ -32,7 +32,7 @@ function getConfig() {
     }
     config.projects[entry] = {
       schema,
-      documents: [`${extensionPath}/**/*.graphql`],
+      documents: [`${extensionPath}/**/*.graphql` , '!./app/lib/partner-api.server.ts',],
     };
   }
 
