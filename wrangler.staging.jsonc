@@ -67,8 +67,8 @@
     // Shopify App Pricing. Blank means billing is not enforced. Fill in once the staging app has
     // Shopify App Pricing enabled. The Partner API token is a secret, not a var: set it with
     // `wrangler secret put SHOPIFY_PARTNER_API_ACCESS_TOKEN --config wrangler.staging.jsonc`.
-    "SHOPIFY_APP_HANDLE": "extend-rr-starter",
-    "SHOPIFY_APP_GID": "gid://shopify/App/435437043713",
+    "SHOPIFY_APP_HANDLE": "extend-rr-starter-staging",
+    "SHOPIFY_APP_GID": "gid://shopify/App/427070783489",
     "SHOPIFY_PARTNER_ORG_ID": "129009034",
   },
   // No custom route/domain has been decided yet (shopify.app.toml's application_url is still the
