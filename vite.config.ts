@@ -25,7 +25,11 @@ export default defineConfig({
   plugins: [
     // Builds the Worker as React Router's `ssr` environment, so `react-router build` emits one
     // deployable Worker (Cloudflare's own React Router template does the same).
-    cloudflare({ viteEnvironment: { name: 'ssr' } }),
+    // Alchemy sets this and injects its own plugin. Keeping both starts a second runtime
+    // that does not see the Worker's bindings. `pnpm dev` leaves the flag unset.
+    ...(process.env.ALCHEMY_CLOUDFLARE_VITE_INJECTED === '1'
+      ? []
+      : [cloudflare({ viteEnvironment: { name: 'ssr' } })]),
     reactRouter(),
   ],
   resolve: {

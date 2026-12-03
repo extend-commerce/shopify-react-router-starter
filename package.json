@@ -19,6 +19,8 @@
     "env": "shopify app env",
     "deploy:staging": "pnpm run build && wrangler deploy --config wrangler.staging.jsonc",
     "deploy:production": "pnpm run build && wrangler deploy --config wrangler.production.jsonc",
+    "alchemy:plan": "alchemy plan",
+    "alchemy:dev": "alchemy dev",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "wrangler d1 migrations apply DB --local",
     "db:migrate:staging:remote": "wrangler d1 migrations apply DB --remote --config wrangler.staging.jsonc",
@@ -57,6 +59,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@alchemy.run/cloudflare": "2.0.0-beta.88",
     "@cloudflare/vite-plugin": "^1.65.0",
     "@cloudflare/workers-types": "^5.20261026.1",
     "@commitlint/cli": "^21.2.4",
@@ -74,8 +77,10 @@
     "@types/node": "^26.6.5",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
+    "alchemy": "2.0.0-beta.88",
     "commitizen": "^4.3.2",
     "drizzle-kit": "^0.31.11",
+    "effect": "~4.2.0",
     "graphql-config": "^5.1.8",
     "husky": "^9.1.7",
     "oxfmt": "^0.72.0",

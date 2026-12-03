@@ -48,3 +48,6 @@ shopify.app.*.toml
 
 # wrangler's generated types
 worker-configuration.d.ts
+
+# Alchemy CLI logs and version check. Stack state lives in Cloudflare, not here.
+.alchemy/
