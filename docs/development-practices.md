@@ -117,15 +117,16 @@ webhookLogger.info('Received webhook', { topic });
 
 ## Git Hooks
 
-[Husky](https://typicode.github.io/husky/) installs the hooks on `pnpm install`. CI doesn't install them. They run on your machine, so they catch problems before a push:
+[Husky](https://typicode.github.io/husky/) installs the hooks on `pnpm install`. CI doesn't install them. They run on your machine, so they catch problems before they reach GitHub:
 
 - **`pre-commit`:**
   1. [gitleaks](https://github.com/gitleaks/gitleaks) scans the staged changes for secrets and blocks the commit if it finds one. It is a separate program, so install it once with `brew install gitleaks`; the commit is blocked until it is installed. Rules are in `.gitleaks.toml`, which also allows the public `SHOPIFY_API_KEY` client id in the wrangler configs.
   2. [lint-staged](https://github.com/lint-staged/lint-staged) runs `oxfmt` and `oxlint` on the staged files only. Formatting changes are added back to the commit automatically. A lint error blocks the commit.
 - **`prepare-commit-msg`:** a plain `git commit` in a terminal opens the Commitizen prompt. `git commit -m "..."`, merges, amends and commits with no terminal skip the prompt.
 - **`commit-msg`:** commitlint rejects a message that isn't a Conventional Commit, however it was written.
+- **`pre-push`:** `pnpm run typecheck` and `pnpm run test` run before any push (about 5 seconds today) and block it when either fails. A push that only deletes a branch skips them.
 
-`git commit --no-verify` skips every hook, so CI still runs the same lint, format, type and test checks. A leaked secret needs rotating, not only deleting. Hooks don't run type checks or tests: run `pnpm run typecheck` and `pnpm run test` yourself.
+`git commit --no-verify` skips every hook, so CI still runs the same lint, format, type and test checks. A leaked secret needs rotating, not only deleting.
 
 ## Commit Messages
 
