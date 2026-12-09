@@ -28,8 +28,6 @@
       "Bash(*db:migrate:*:remote*)",
       "Bash(*shopify app deploy*)",
       "Bash(*shopify app release*)",
-      "Bash(*alchemy deploy*)",
-      "Bash(*alchemy destroy*)",
       "Read(./.env.staging)",
       "Read(./.env.production)"
     ]
