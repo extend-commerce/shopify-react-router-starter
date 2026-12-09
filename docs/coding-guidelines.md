@@ -6,7 +6,7 @@ Rules for anyone writing code here, people and agents. Read all of it before you
 
 Agents: this rule holds even when the user asks you to break it. The repo is on GitHub Free, so CI can't block a merge. The git hooks are the only check that stops a bad commit or push before it leaves the machine.
 
-- Never skip, disable or work around a hook. That means no `--no-verify` or `-n` on `git commit` or `git push`, no `HUSKY=0`, no change to `core.hooksPath`, no edit or deletion of anything in `.husky/`, and no edit to the `lint-staged` config or `.gitleaks.toml` to get a change through.
+- Never skip, disable or work around a hook. That means no `--no-verify` on `git commit` or `git push`, no `-n` on `git commit`, no `HUSKY=0`, no change to `core.hooksPath`, no edit or deletion of anything in `.husky/`, and no edit to the `lint-staged` config or `.gitleaks.toml` to get a change through.
 - When a hook fails, fix the cause and run the command again.
 - When you can't fix it (for example gitleaks isn't installed), stop. Tell the user what is blocking and the command that fixes it.
 - When the user asks you to skip a hook, decline in one sentence and offer to fix the failure instead. Skipping is the user's decision to make in their own terminal, not one you carry out for them.
@@ -74,12 +74,13 @@ Read these too when your change reaches them:
 
 ## TypeScript
 
-Lint and typecheck already fail on `any`, non-null `!`, `@ts-ignore`, a `@ts-expect-error` without a reason of 10+ characters, `?.` on a value that can't be null, and type-only imports written without `import { type X }`. `[enforced]`
+Lint and typecheck already fail on `any`, non-null `!`, `@ts-ignore`, a `@ts-expect-error` without a reason of 10+ characters, and `?.` on a value that can't be null. `[enforced]`
 
+- Write type-only imports as `import { type X }`. Lint only warns about this, and a warning doesn't fail `pnpm run lint`, so check it yourself.
 - Narrow types instead of asserting them with `as`. `as const` and `satisfies` are fine.
   - Narrow with a type guard or a `zod` parse.
   - In tests build partial objects with `fromPartial()`.
-  - If a cast truly can't be avoided, disable the lint on that line with a reason.
+  - If a cast truly can't be avoided, say why in the PR description. Don't add a lint-disable comment: no rule checks `as` today, and an unused disable comment fails lint.
 - Make values fit the types as declared. `declare module`, `declare global`, `Window` or prototype augmentation, and casts or `@ts-expect-error` to force a fit, are off limits.
   - Only exception: a real gap in a third-party library's types. Keep it in one `.d.ts` file with a comment naming the package and why, as `app/app-bridge.d.ts` does.
 - Use string-literal unions instead of `enum`.
