@@ -34,6 +34,10 @@ Run `pnpm run lint`, `pnpm run format:check`, `pnpm run typecheck` and `pnpm run
 `feat/*`, `fix/*` or `refactor/*` branch and open the PR into `dev`. Use conventional commits.
 Never push straight to `dev` or `main` and never force-push.
 
+## Coding guidelines
+
+Before writing or reviewing code here, read `docs/coding-guidelines.md`. Building an admin screen or writing text a merchant reads: read `docs/ui-guidelines.md` too.
+
 <!-- trail:start -->
 ## Trail — repo context graph
 
