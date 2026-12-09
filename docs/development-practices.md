@@ -115,6 +115,18 @@ webhookLogger.info('Received webhook', { topic });
 - **Shopify debug lines:** `httpRequests` is off, and the log bridge strips `sessionToken` and the decoded `payload` before they are written.
 - **Shipping logs:** the staging and production Wrangler configs enable [Workers Logs](https://developers.cloudflare.com/workers/observability/logs/workers-logs/). To send logs to an OpenTelemetry backend (Datadog, Grafana, PostHog, a self-hosted collector, …), create a destination in the Cloudflare dashboard and list it under `observability.logs.destinations` ([docs](https://developers.cloudflare.com/workers/observability/exporting-opentelemetry-data/)). This needs Workers Paid and OTLP/JSON. If you can't meet those, add the [`@logtape/otel`](https://logtape.org/sinks/otel) sink in `app/lib/logger/config.ts` instead; call sites stay the same.
 
+## Git Hooks
+
+[Husky](https://typicode.github.io/husky/) installs the hooks on `pnpm install`. CI doesn't install them. They run on your machine, so they catch problems before a push:
+
+- **`pre-commit`:**
+  1. [gitleaks](https://github.com/gitleaks/gitleaks) scans the staged changes for secrets and blocks the commit if it finds one. It is a separate program, so install it once with `brew install gitleaks`; the commit is blocked until it is installed. Rules are in `.gitleaks.toml`, which also allows the public `SHOPIFY_API_KEY` client id in the wrangler configs.
+  2. [lint-staged](https://github.com/lint-staged/lint-staged) runs `oxfmt` and `oxlint` on the staged files only. Formatting changes are added back to the commit automatically. A lint error blocks the commit.
+- **`prepare-commit-msg`:** a plain `git commit` in a terminal opens the Commitizen prompt. `git commit -m "..."`, merges, amends and commits with no terminal skip the prompt.
+- **`commit-msg`:** commitlint rejects a message that isn't a Conventional Commit, however it was written.
+
+`git commit --no-verify` skips every hook, so CI still runs the same lint, format, type and test checks. A leaked secret needs rotating, not only deleting. Hooks don't run type checks or tests: run `pnpm run typecheck` and `pnpm run test` yourself.
+
 ## Commit Messages
 
 We follow the [Conventional Commits](https://www.conventionalcommits.org/) specification for our commit messages. This helps us maintain a clear and consistent commit history, and allows us to automatically generate changelogs.

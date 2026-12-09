@@ -289,6 +289,8 @@ stage_prereqs() {
   else warn "pnpm missing: run 'corepack enable' or see https://pnpm.io/installation"; missing=1; fi
   if command -v shopify >/dev/null 2>&1; then say "Shopify CLI found."
   else warn "Shopify CLI missing: npm install -g @shopify/cli@latest"; missing=1; fi
+  if command -v gitleaks >/dev/null 2>&1; then say "gitleaks found."
+  else warn "gitleaks missing: brew install gitleaks (commits are blocked without it)"; missing=1; fi
   if [[ "$MODE" == project ]]; then
     if gh_ready; then say "GitHub CLI found and signed in."
     else warn "GitHub CLI missing or signed out: install gh, then run 'gh auth login'"; missing=1; fi
