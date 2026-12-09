@@ -1,6 +1,6 @@
 # Coding Guidelines
 
-Rules for anyone writing code here, people and agents. Read all of it before you write code. A rule tagged `[enforced]` fails a check today (lint, typecheck, CI). Every untagged rule is **advisory**: nothing checks it, so you do, in [Before you finish](#before-you-finish).
+Rules for anyone writing code here, people and agents. Read all of it before you write code. A rule tagged `[enforced]` fails a check today (lint, typecheck, git hooks, CI). Every untagged rule is **advisory**: nothing checks it, so you do, in [Before you finish](#before-you-finish).
 
 Read these too when your change reaches them:
 
@@ -149,6 +149,7 @@ Schema and migration workflow are in [database.md](./database.md).
   - Local values go in `.env` or `.env.local`, never a `.dev.vars` file: it overrides the Shopify CLI's values.
   - Deployed plain values go in `vars` of the wrangler staging and production config.
   - Deployed secrets go in via `wrangler secret put`.
+- Don't rely on the secret scan. The pre-commit hook runs gitleaks on staged changes and blocks a commit that adds a secret of a known format `[enforced]`. It misses other secrets, and `--no-verify` skips it. Never add a secret to the allowlist in `.gitleaks.toml`.
 - Add a new environment variable to `env.d.ts` and [environment-variables.md](./environment-variables.md) in the same change.
 - Keep secrets, tokens, session objects and customer email or phone out of logs, error messages, responses and stored payloads.
 - Send the client only what `app/root.tsx` lists as exposed. Add to that list explicitly.
@@ -179,5 +180,13 @@ You're done when both are true:
 
 1. `pnpm run lint`, `pnpm run format:check`, `pnpm run typecheck` and `pnpm run test` all exit 0. CI runs the same four. `[enforced]`
 2. You have read your whole diff against every advisory rule in this guide, section by section, and fixed each break, or named it with its reason in the PR description. Include [ui-guidelines.md](./ui-guidelines.md) when the diff touches a screen or merchant-facing text.
+
+Git hooks run part of this on your machine, so don't wait for CI. Setup and details are in [development-practices.md](./development-practices.md#git-hooks).
+
+- **Commit:** gitleaks scans the staged changes, `oxfmt` and `oxlint` run on the staged files, and the message must be a Conventional Commit. `[enforced]`
+- **Push:** `pnpm run typecheck` and `pnpm run test` must pass. `[enforced]`
+- If a hook fails, fix the cause and commit again. Never use `--no-verify` to get past one.
+- If gitleaks isn't installed, the commit is blocked: run `brew install gitleaks`.
+- Hooks run only locally. CI re-runs lint, format, typecheck and test, but not gitleaks.
 
 Candidate lint rules that would enforce more of this guide, with what each flags today, are in [proposed-lint-rules.md](./proposed-lint-rules.md). None is on.

@@ -21,4 +21,4 @@ Candidate checks that would enforce rules in [coding-guidelines.md](./coding-gui
 | 13 | Closed list of `app/` folders | A Vitest test that compares `readdirSync('app')` with a fixed list, so a new folder must change the test in the same PR | 0 (current folders: `api`, `components`, `db`, `graphql`, `hooks`, `http`, `lib`, `routes`, `server`, `types`) | Optional, not built |
 | 14 | A change has a test | A CI step that fails when a changed `*.server.ts` or route file has no changed `*.test.ts` in the same diff | Diff-based, not measurable on the repo as it stands | Optional, not built |
 | 15 | Migrations are append-only | A CI step that fails when a file already in `drizzle/` changes | Diff-based, not measurable | Optional, not built |
-| 16 | Secrets stay out of git | A secret scanner in CI. CI today runs lint, format, typecheck and test only | Not run | Optional, not built |
+| 16 | Secrets stay out of git | The pre-commit gitleaks scan is on already. This row is a gitleaks step in CI as a backup for commits that skipped the hook with `--no-verify`. CI today runs lint, format, typecheck and test only | Not run | Optional, not built |
