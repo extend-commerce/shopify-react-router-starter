@@ -11,5 +11,27 @@
         ]
       }
     ]
+  },
+  "permissions": {
+    "deny": [
+      "Bash(*wrangler deploy*)",
+      "Bash(*wrangler secret*)",
+      "Bash(*wrangler versions*)",
+      "Bash(*wrangler rollback*)",
+      "Bash(*wrangler delete*)",
+      "Bash(*wrangler d1 create*)",
+      "Bash(*wrangler d1 delete*)",
+      "Bash(*wrangler d1 execute*--remote*)",
+      "Bash(*wrangler d1 migrations apply*--remote*)",
+      "Bash(*pnpm run deploy*)",
+      "Bash(*pnpm deploy*)",
+      "Bash(*db:migrate:*:remote*)",
+      "Bash(*shopify app deploy*)",
+      "Bash(*shopify app release*)",
+      "Bash(*alchemy deploy*)",
+      "Bash(*alchemy destroy*)",
+      "Read(./.env.staging)",
+      "Read(./.env.production)"
+    ]
   }
 }

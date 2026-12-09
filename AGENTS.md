@@ -1,3 +1,39 @@
+## Rules for agents (read first)
+
+Staging and production change through CI only, after review. Nobody deploys from a laptop,
+and neither do you. If a task seems to need anything below, stop and tell the person.
+
+### Never
+- Deploy or touch a remote environment. No `wrangler deploy`, `wrangler secret`, `wrangler versions`,
+  `wrangler rollback`, `wrangler d1 ... --remote`, `shopify app deploy`, `shopify app release`,
+  `pnpm run deploy*` or `pnpm run db:migrate:*:remote`. CI does all of it: a merge into `dev`
+  deploys staging, and an approved release PR from `dev` into `main` deploys production.
+- Edit the owner-reviewed files unless the task is infrastructure and the person said so. They are
+  listed in `.github/CODEOWNERS`: the wrangler files, `shopify.app*.toml`, `.github/`, `drizzle/`,
+  `scripts/setup.sh`, and these rules.
+- Read, print, create or paste a secret, key or token. `.env.staging` and `.env.production` are for
+  the project owner only. A key never goes into code, docs, a commit or a PR.
+- Create `.dev.vars`. It makes `pnpm dev` refuse to start.
+- Run `shopify app config link` against the committed `shopify.app*.toml` files. Linking overwrites
+  the file with the deployed app's config and drops its webhooks.
+- Choose "a new project from this template" in `./scripts/setup.sh`. That is the owner's job.
+
+### Setting up locally
+`./scripts/setup.sh` is interactive. Ask the person to run it in their own terminal and choose
+option 1. Do not answer its prompts for them and do not invent other setup steps. Then run
+`pnpm dev`. If `pnpm dev` refuses to start, do exactly what its message says. If a doc and the
+script disagree, trust the script and tell the person.
+
+### Environments
+- Local: `pnpm dev`, your own Shopify dev app, a local D1 database.
+- Staging: a separate Worker, D1 database and Shopify app, deployed by CI from `dev`.
+- Production: the same, deployed by CI after an owner approves the release.
+
+### Before you finish
+Run `pnpm run lint`, `pnpm run format:check`, `pnpm run typecheck` and `pnpm run test`. Work on a
+`feat/*`, `fix/*` or `refactor/*` branch and open the PR into `dev`. Use conventional commits.
+Never push straight to `dev` or `main` and never force-push.
+
 <!-- trail:start -->
 ## Trail — repo context graph
 

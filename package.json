@@ -10,7 +10,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "build": "react-router build",
-    "dev": "node scripts/assert-no-dev-vars.js && shopify app dev --config development",
+    "dev": "node scripts/preflight-dev.js && shopify app dev --config development",
     "explorer": "node scripts/open-local-explorer.js",
     "config:link": "shopify app config link",
     "generate": "shopify app generate",
