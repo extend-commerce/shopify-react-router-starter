@@ -126,7 +126,7 @@ webhookLogger.info('Received webhook', { topic });
 - **`commit-msg`:** commitlint rejects a message that isn't a Conventional Commit, however it was written.
 - **`pre-push`:** `pnpm run typecheck` and `pnpm run test` run before any push (about 5 seconds today) and block it when either fails. A push that only deletes a branch skips them.
 
-`git commit --no-verify` skips every hook, so CI still runs the same lint, format, type and test checks. A leaked secret needs rotating, not only deleting.
+`git commit --no-verify` skips `pre-commit` and `commit-msg`, but not `prepare-commit-msg`, so a plain terminal commit still opens the Commitizen prompt. `git push --no-verify` skips `pre-push`. Hooks never run in CI, which still runs the same lint, format, type and test checks. A leaked secret needs rotating, not only deleting.
 
 ## Commit Messages
 

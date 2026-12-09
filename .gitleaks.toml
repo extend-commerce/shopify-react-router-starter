@@ -8,6 +8,8 @@ useDefault = true
 [[allowlists]]
 description = "Shopify client id in the wrangler configs"
 targetRules = ["generic-api-key"]
+# Both must match. With the default OR, the path alone would hide every key in these files.
+condition = "AND"
 paths = ['''wrangler(\.[a-z]+)?\.jsonc$''']
 regexTarget = "line"
 regexes = ['''"SHOPIFY_API_KEY"\s*:''']
