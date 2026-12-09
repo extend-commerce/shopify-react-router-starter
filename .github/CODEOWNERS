@@ -3,6 +3,7 @@
 /.github/                    @Muhammad-Hasham-Khalid @fahadjibransheikh
 /.claude/                    @Muhammad-Hasham-Khalid @fahadjibransheikh
 /drizzle/                    @Muhammad-Hasham-Khalid @fahadjibransheikh
+/package.json                @Muhammad-Hasham-Khalid @fahadjibransheikh
 /scripts/setup.sh            @Muhammad-Hasham-Khalid @fahadjibransheikh
 /scripts/preflight-dev.js    @Muhammad-Hasham-Khalid @fahadjibransheikh
 /wrangler*.jsonc             @Muhammad-Hasham-Khalid @fahadjibransheikh
