@@ -64,6 +64,12 @@
     // environment where verbose Shopify API debug logging (visible via `wrangler tail`) is more
     // useful than in real production.
     "NODE_ENV": "staging",
+    // Shopify App Pricing. Blank means billing is not enforced. Fill in once the staging app has
+    // Shopify App Pricing enabled. The Partner API token is a secret, not a var: set it with
+    // `wrangler secret put SHOPIFY_PARTNER_API_ACCESS_TOKEN --config wrangler.staging.jsonc`.
+    "SHOPIFY_APP_HANDLE": "extend-rr-starter-staging",
+    "SHOPIFY_APP_GID": "gid://shopify/App/427070783489",
+    "SHOPIFY_PARTNER_ORG_ID": "129009034",
   },
   // No custom route/domain has been decided yet (shopify.app.toml's application_url is still the
   // "https://example.com" scaffold default) — staging deploys to its *.workers.dev subdomain by
@@ -72,6 +78,11 @@
   // "routes": [{ "pattern": "staging.example.com", "custom_domain": true }],
   // Deploy fails while this secret is unset. Set it with `wrangler secret put`.
   "secrets": {
-    "required": ["SHOPIFY_API_SECRET", "FEATUREBASE_APP_ID", "FEATUREBASE_SECRET"],
+    "required": [
+      "SHOPIFY_API_SECRET",
+      "FEATUREBASE_APP_ID",
+      "FEATUREBASE_SECRET",
+      "SHOPIFY_PARTNER_API_ACCESS_TOKEN",
+    ],
   },
 }

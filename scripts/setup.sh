@@ -267,6 +267,16 @@ replace_in() {
   done
 }
 
+# set_wrangler_var FILE KEY VALUE replaces a `"KEY": "..."` var in a wrangler file.
+# Needed for the blank App Pricing vars: they hold the same "" value, so replace_in
+# cannot tell them apart. Skips empty values, so one prompt can feed several files.
+set_wrangler_var() {
+  local file="$1" key="$2" value="$3"
+  [[ -f "$file" && -n "$value" ]] || return 0
+  KEY="$key" VALUE="$value" perl -pi -e 's/^(\s*"\Q$ENV{KEY}\E":\s*)"[^"]*"/$1"$ENV{VALUE}"/' "$file"
+  [[ " ${TOUCHED_FILES[*]:-} " == *" $file "* ]] || TOUCHED_FILES+=("$file")
+}
+
 toml_value() { grep -E "^$2 *=" "$1" | head -n1 | cut -d'"' -f2; }
 jsonc_value() { grep -E "\"$2\":" "$1" | grep -v '^ *//' | head -n1 | cut -d'"' -f4; }
 
@@ -335,6 +345,27 @@ stage_featurebase_local() {
   ask_secret FEATUREBASE_SECRET "FEATUREBASE_SECRET, hidden (Enter to skip):" || true
   [[ -n "${FEATUREBASE_SECRET:-}" ]] && write_env FEATUREBASE_SECRET "$FEATUREBASE_SECRET"
   [[ -f .dev.vars ]] && warn ".dev.vars exists: delete it, or pnpm dev refuses to start."
+  pause "Press Enter to continue"
+}
+
+stage_billing_local() {
+  stage "Shopify App Pricing (optional locally)"
+  say "Billing stays off while any of these four is blank, so you can skip this."
+  say "Fill them in to test the plan gate against your own dev app."
+  note "The Partner API client needs the 'Manage apps' permission and is org-wide,"
+  note "so the org id and token are the same for every app you set up."
+  ENV_FILE=.env.local
+  ask SHOPIFY_APP_HANDLE "SHOPIFY_APP_HANDLE, your dev app's handle (Enter to skip):" || true
+  [[ -n "${SHOPIFY_APP_HANDLE:-}" ]] && write_env SHOPIFY_APP_HANDLE "$SHOPIFY_APP_HANDLE"
+  ask SHOPIFY_APP_GID "SHOPIFY_APP_GID, gid://shopify/App/{id} (Enter to skip):" || true
+  [[ -n "${SHOPIFY_APP_GID:-}" ]] && write_env SHOPIFY_APP_GID "$SHOPIFY_APP_GID"
+  ask SHOPIFY_PARTNER_ORG_ID "SHOPIFY_PARTNER_ORG_ID, the Partner ID from the dashboard URL:" || true
+  [[ -n "${SHOPIFY_PARTNER_ORG_ID:-}" ]] && write_env SHOPIFY_PARTNER_ORG_ID "$SHOPIFY_PARTNER_ORG_ID"
+  ask_secret SHOPIFY_PARTNER_API_ACCESS_TOKEN "SHOPIFY_PARTNER_API_ACCESS_TOKEN, hidden (Enter to skip):" || true
+  [[ -n "${SHOPIFY_PARTNER_API_ACCESS_TOKEN:-}" ]] && write_env SHOPIFY_PARTNER_API_ACCESS_TOKEN "$SHOPIFY_PARTNER_API_ACCESS_TOKEN"
+  unset SHOPIFY_APP_HANDLE SHOPIFY_APP_GID SHOPIFY_PARTNER_ORG_ID SHOPIFY_PARTNER_API_ACCESS_TOKEN
+  note "Set each plan's welcome link to /app, or a merchant who pays lands nowhere useful."
+  note "Details: docs/billing.md"
   pause "Press Enter to continue"
 }
 
@@ -504,6 +535,40 @@ stage_worker_secrets() {
   pause "Press Enter to continue"
 }
 
+stage_billing_deployed() {
+  stage "Shopify App Pricing: staging and production"
+  say "Billing stays off in an environment while these are blank, so you can skip this."
+  say "Staging and production are separate apps, so each needs its own handle and GID."
+  say "The Partner API client is org-wide: one org id and token cover both."
+  note "The token is a secret (it authenticates as your org), so it is never a var."
+  ENV_FILE=.env.staging
+  ask SHOPIFY_PARTNER_ORG_ID "SHOPIFY_PARTNER_ORG_ID, the Partner ID from the dashboard URL:" || true
+  [[ -n "${SHOPIFY_PARTNER_ORG_ID:-}" ]] && write_env SHOPIFY_PARTNER_ORG_ID "$SHOPIFY_PARTNER_ORG_ID"
+  ask_secret SHOPIFY_PARTNER_API_ACCESS_TOKEN "SHOPIFY_PARTNER_API_ACCESS_TOKEN, hidden (Enter to skip):" || true
+  [[ -n "${SHOPIFY_PARTNER_API_ACCESS_TOKEN:-}" ]] && write_env SHOPIFY_PARTNER_API_ACCESS_TOKEN "$SHOPIFY_PARTNER_API_ACCESS_TOKEN"
+
+  local envname config
+  for envname in staging production; do
+    config="wrangler.$envname.jsonc"
+    ENV_FILE=".env.$envname"
+    say ""
+    say "${BOLD}${envname}${RESET}"
+    ask SHOPIFY_APP_HANDLE "SHOPIFY_APP_HANDLE for $envname:" || true
+    ask SHOPIFY_APP_GID "SHOPIFY_APP_GID for $envname, gid://shopify/App/{id}:" || true
+    [[ -n "${SHOPIFY_APP_HANDLE:-}" ]] && write_env SHOPIFY_APP_HANDLE "$SHOPIFY_APP_HANDLE"
+    [[ -n "${SHOPIFY_APP_GID:-}" ]] && write_env SHOPIFY_APP_GID "$SHOPIFY_APP_GID"
+    set_wrangler_var "$config" SHOPIFY_APP_HANDLE "${SHOPIFY_APP_HANDLE:-}"
+    set_wrangler_var "$config" SHOPIFY_APP_GID "${SHOPIFY_APP_GID:-}"
+    set_wrangler_var "$config" SHOPIFY_PARTNER_ORG_ID "${SHOPIFY_PARTNER_ORG_ID:-}"
+    put_worker_secret "$config" SHOPIFY_PARTNER_API_ACCESS_TOKEN "${SHOPIFY_PARTNER_API_ACCESS_TOKEN:-}"
+    unset SHOPIFY_APP_HANDLE SHOPIFY_APP_GID
+  done
+  unset SHOPIFY_PARTNER_ORG_ID SHOPIFY_PARTNER_API_ACCESS_TOKEN
+  note "Set each plan's welcome link to /app in the Partner Dashboard."
+  note "Details: docs/billing.md"
+  pause "Press Enter to continue"
+}
+
 stage_cf_token() {
   stage "Cloudflare: API token for CI"
   say "GitHub Actions deploys the Workers and runs D1 migrations with this token."
@@ -628,7 +693,7 @@ printf '\n%sWhat are you setting up?%s\n' "$BOLD" "$RESET"
 printf '  1) Joining an existing project: local setup only\n'
 printf '  2) A new project from this template: Shopify apps, Cloudflare, GitHub, then local\n'
 read -r -p "  Choose 1 or 2 [1]: " choice || true
-if [[ "${choice:-1}" == 2 ]]; then MODE=project; TOTAL_STAGES=17; else MODE=local; TOTAL_STAGES=6; fi
+if [[ "${choice:-1}" == 2 ]]; then MODE=project; TOTAL_STAGES=19; else MODE=local; TOTAL_STAGES=7; fi
 
 banner "Shopify React Router starter: onboarding"
 
@@ -640,6 +705,7 @@ if [[ "$MODE" == project ]]; then
   stage_shopify_production
   stage_d1
   stage_worker_secrets
+  stage_billing_deployed
   stage_cf_token
   stage_shopify_tokens
   stage_github_envs
@@ -649,6 +715,7 @@ if [[ "$MODE" == project ]]; then
 fi
 stage_dev_app
 stage_featurebase_local
+stage_billing_local
 stage_local_db
 stage_first_run
 

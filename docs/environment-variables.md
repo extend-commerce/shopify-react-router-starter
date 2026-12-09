@@ -23,6 +23,8 @@ local-only. Nothing in it is uploaded, and a newcomer does not need one to run `
 | `SHOPIFY_API_SECRET`                          | Shopify CLI, required                                         | `wrangler secret put`, required at deploy                 |
 | `SCOPES`                                      | Shopify CLI, required                                         | plain `var` in both wrangler files                        |
 | `SHOPIFY_APP_URL`                             | mapped from `HOST` or `APP_URL` in `vite.config.ts`, required | plain `var` in both wrangler files                        |
+| `SHOPIFY_APP_HANDLE`, `SHOPIFY_APP_GID`, `SHOPIFY_PARTNER_ORG_ID` | blank in `wrangler.jsonc`, override in `.env` | plain `vars`, blank until billing is set up (see [billing.md](./billing.md)) |
+| `SHOPIFY_PARTNER_API_ACCESS_TOKEN`            | blank in `wrangler.jsonc`, override in `.env`                 | `wrangler secret put`, optional; billing is off while blank |
 | `NODE_ENV`                                    | unset on the Worker                                           | plain `var`: `staging` or `production`                    |
 | `POSTHOG_API_HOST`, `POSTHOG_PROJECT_API_KEY` | unset                                                         | optional plain `vars` on production only; blank means off |
 

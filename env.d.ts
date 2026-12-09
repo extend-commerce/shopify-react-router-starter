@@ -19,6 +19,12 @@ declare namespace NodeJS {
     readonly SCOPES?: string;
     readonly SHOPIFY_APP_URL?: string;
 
+    // Shopify App Pricing (billing is not enforced while any of these four is blank)
+    readonly SHOPIFY_APP_HANDLE?: string;
+    readonly SHOPIFY_APP_GID?: string;
+    readonly SHOPIFY_PARTNER_ORG_ID?: string;
+    readonly SHOPIFY_PARTNER_API_ACCESS_TOKEN?: string;
+
     // Featurebase
     readonly FEATUREBASE_APP_ID?: string;
     readonly FEATUREBASE_SECRET?: string;
