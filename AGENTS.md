@@ -1,3 +1,7 @@
+## Coding guidelines
+
+Before writing or reviewing code here, read `docs/coding-guidelines.md`. Building an admin screen or writing text a merchant reads: read `docs/ui-guidelines.md` too.
+
 <!-- trail:start -->
 ## Trail — repo context graph
 
