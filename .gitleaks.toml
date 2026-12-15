@@ -1,0 +1,15 @@
+title = "Shopify React Router Starter"
+
+[extend]
+useDefault = true
+
+# `SHOPIFY_API_KEY` is the app's public client id. Staging and production keep it as a plain
+# `vars` entry on purpose (see wrangler.staging.jsonc). The secret is set with `wrangler secret put`.
+[[allowlists]]
+description = "Shopify client id in the wrangler configs"
+targetRules = ["generic-api-key"]
+# Both must match. With the default OR, the path alone would hide every key in these files.
+condition = "AND"
+paths = ['''wrangler(\.[a-z]+)?\.jsonc$''']
+regexTarget = "line"
+regexes = ['''"SHOPIFY_API_KEY"\s*:''']

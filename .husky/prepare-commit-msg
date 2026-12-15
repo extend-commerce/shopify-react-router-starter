@@ -1,0 +1,7 @@
+# Open the Commitizen prompt for a plain `git commit` typed in a terminal. A message given with
+# -m, a merge, an amend or a rebase has a message source in $2 and skips this. With no terminal
+# (CI, scripts, agents) it also skips. Either way commit-msg still enforces the format.
+if [ -z "$2" ] && (: < /dev/tty) 2>/dev/null; then
+  exec < /dev/tty
+  pnpm exec cz --hook || true
+fi

@@ -10,7 +10,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "build": "react-router build",
-    "dev": "node scripts/assert-no-dev-vars.js && shopify app dev --config development",
+    "dev": "node scripts/preflight-dev.js && shopify app dev --config development",
     "explorer": "node scripts/open-local-explorer.js",
     "config:link": "shopify app config link",
     "generate": "shopify app generate",
@@ -30,6 +30,10 @@
     "router-typegen": "react-router typegen"
   },
   "type": "module",
+  "lint-staged": {
+    "*.{ts,tsx,mts,cts,js,mjs,cjs,json,jsonc,css}": "oxfmt --no-error-on-unmatched-pattern",
+    "*.{ts,tsx,mts,cts,js,mjs,cjs}": "oxlint"
+  },
   "engines": {
     "node": ">=22.12"
   },
@@ -78,6 +82,7 @@
     "drizzle-kit": "^0.31.11",
     "graphql-config": "^5.1.8",
     "husky": "^9.1.7",
+    "lint-staged": "^16.4.0",
     "oxfmt": "^0.72.0",
     "oxlint": "^1.89.0",
     "oxlint-tsgolint": "^7.0.2005",

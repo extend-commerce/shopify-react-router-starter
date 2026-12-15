@@ -1,0 +1,13 @@
+# Anything that changes staging, production, CI or how agents behave needs an owner's approval.
+# Branch rulesets must require code owner review for this file to be enforced.
+/.github/                    @Muhammad-Hasham-Khalid @fahadjibransheikh
+/.claude/                    @Muhammad-Hasham-Khalid @fahadjibransheikh
+/drizzle/                    @Muhammad-Hasham-Khalid @fahadjibransheikh
+/package.json                @Muhammad-Hasham-Khalid @fahadjibransheikh
+/scripts/setup.sh            @Muhammad-Hasham-Khalid @fahadjibransheikh
+/scripts/preflight-dev.js    @Muhammad-Hasham-Khalid @fahadjibransheikh
+/wrangler*.jsonc             @Muhammad-Hasham-Khalid @fahadjibransheikh
+/shopify.app*.toml           @Muhammad-Hasham-Khalid @fahadjibransheikh
+/shopify.web.toml            @Muhammad-Hasham-Khalid @fahadjibransheikh
+/AGENTS.md                   @Muhammad-Hasham-Khalid @fahadjibransheikh
+/CLAUDE.md                   @Muhammad-Hasham-Khalid @fahadjibransheikh
