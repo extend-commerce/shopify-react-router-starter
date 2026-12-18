@@ -25,11 +25,17 @@ local-only. Nothing in it is uploaded, and a newcomer does not need one to run `
 | `SHOPIFY_APP_URL`                             | mapped from `HOST` or `APP_URL` in `vite.config.ts`, required | plain `var` in both wrangler files                        |
 | `NODE_ENV`                                    | unset on the Worker                                           | plain `var`: `staging` or `production`                    |
 | `POSTHOG_API_HOST`, `POSTHOG_PROJECT_API_KEY` | unset                                                         | optional plain `vars` on production only; blank means off |
+| `NOTIFICATIONS_SHOP_EMAIL_URL`                | unset                                                         | optional plain `var`; unset means reporting is off        |
+| `NOTIFICATIONS_INGEST_TOKEN`                  | unset                                                         | optional, `wrangler secret put`; unset means off          |
 
 `SHOPIFY_API_KEY` in each deployed file is that environment's app client id:
 `shopify.app.staging.toml` for staging and `shopify.app.toml` for production. It is a public id
 (App Bridge sends it to the browser), so it is a `var`, not a secret.
 `SHOPIFY_API_SECRET` signs webhook HMACs and OAuth callbacks, so it is never committed.
+
+`NOTIFICATIONS_SHOP_EMAIL_URL` and `NOTIFICATIONS_INGEST_TOKEN` point the app at the
+`shopify-apps-notifications` worker, which is told who has the app open so install alerts can name
+a person (see `app/server/notifications.server.ts`). With either one unset the app skips the report.
 
 ## Local development
 

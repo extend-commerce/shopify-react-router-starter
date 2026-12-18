@@ -22,5 +22,9 @@ declare namespace NodeJS {
     // Featurebase
     readonly FEATUREBASE_APP_ID?: string;
     readonly FEATUREBASE_SECRET?: string;
+
+    // shopify-apps-notifications worker (who has the app open); either one unset turns reporting off
+    readonly NOTIFICATIONS_SHOP_EMAIL_URL?: string;
+    readonly NOTIFICATIONS_INGEST_TOKEN?: string;
   }
 }
