@@ -2,6 +2,8 @@ import { AppProvider } from '@shopify/shopify-app-react-router/react';
 import { boundary } from '@shopify/shopify-app-react-router/server';
 import { ClientOnly } from 'app/components/client-only';
 import { Featurebase } from 'app/components/featurebase';
+import { db } from 'app/db.server';
+import { reportLoggedInUserInBackground } from 'app/server/notifications.server';
 import { prepareUserInfo } from 'app/server/user.server';
 import { authenticate } from 'app/shopify.server';
 import { useEffect } from 'react';
@@ -11,11 +13,13 @@ import { type Route } from './+types/app';
 
 export const loader = async ({ request }: Route.LoaderArgs) => {
   const ctx = await authenticate.admin(request);
+  const userInfo = prepareUserInfo(ctx, request);
+  reportLoggedInUserInBackground(db, ctx.session.shop, userInfo);
 
   return {
     apiKey: process.env.SHOPIFY_API_KEY ?? '',
     featurebaseAppId: process.env.FEATUREBASE_APP_ID ?? '',
-    userInfo: prepareUserInfo(ctx, request),
+    userInfo,
   };
 };
 
