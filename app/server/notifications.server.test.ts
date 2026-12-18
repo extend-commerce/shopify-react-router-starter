@@ -52,6 +52,7 @@ describe('reportLoggedInUser', () => {
     expect(fetchMock).toHaveBeenCalledWith('https://notifications.example/shop-email', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ingest-token' },
+      signal: expect.any(AbortSignal),
       body: JSON.stringify({
         shopDomain: 'acme.myshopify.com',
         shopId: '123456789',

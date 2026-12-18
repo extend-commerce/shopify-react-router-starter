@@ -8,6 +8,9 @@ const logger = getLogger(['app']);
 
 export type ReportOutcome = 'reported' | 'skipped';
 
+// The report is best effort: a stalled worker must not leave requests piling up behind app loads.
+const REPORT_TIMEOUT_MS = 5000;
+
 /**
  * Tells the shopify-apps-notifications worker who has the app open, so its Chat alerts can name a
  * person and not only a store (ENG-2522). Shopify names nobody on an install, so the first user
@@ -31,6 +34,7 @@ export async function reportLoggedInUser(
   const response = await fetch(url, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+    signal: AbortSignal.timeout(REPORT_TIMEOUT_MS),
     body: JSON.stringify({
       shopDomain: shop.myshopifyDomain,
       shopId: shop.id.toString(),
