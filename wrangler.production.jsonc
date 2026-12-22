@@ -41,6 +41,9 @@
     // block below) — must match whatever URL Shopify's app config points at for production.
     "SHOPIFY_APP_URL": "https://shopify-react-router-starter.personal-93c.workers.dev",
     "NODE_ENV": "production",
+    // The shopify-apps-notifications worker endpoint that is told who has the app open, so install
+    // alerts in Chat can name a person. Its bearer token is NOTIFICATIONS_INGEST_TOKEN below.
+    "NOTIFICATIONS_SHOP_EMAIL_URL": "https://shopify-apps-notifications.extend-commerce.workers.dev/shop-email",
     // Blank leaves PostHog off. Set both to turn it on. The project key is public
     // (the browser receives it). Staging does not carry these keys.
     "POSTHOG_API_HOST": "",
@@ -51,8 +54,13 @@
   // by default. Once a real domain exists, uncomment and fill in (and drop SHOPIFY_APP_URL's
   // workers.dev placeholder above to match):
   // "routes": [{ "pattern": "example.com", "custom_domain": true }],
-  // Deploy fails while this secret is unset. Set it with `wrangler secret put`.
+  // Deploy fails while any of these is unset. Set them with `wrangler secret put`.
   "secrets": {
-    "required": ["SHOPIFY_API_SECRET", "FEATUREBASE_APP_ID", "FEATUREBASE_SECRET"],
+    "required": [
+      "SHOPIFY_API_SECRET",
+      "FEATUREBASE_APP_ID",
+      "FEATUREBASE_SECRET",
+      "NOTIFICATIONS_INGEST_TOKEN",
+    ],
   },
 }

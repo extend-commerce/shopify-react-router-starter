@@ -338,6 +338,18 @@ stage_featurebase_local() {
   pause "Press Enter to continue"
 }
 
+stage_notifications_local() {
+  stage "Install alerts (optional locally)"
+  say "Tells the shopify-apps-notifications worker who has the app open, so install alerts in"
+  say "Chat name a person. Leave both blank to run without it. Ask a project owner for the token."
+  ENV_FILE=.env.local
+  ask NOTIFICATIONS_SHOP_EMAIL_URL "NOTIFICATIONS_SHOP_EMAIL_URL (Enter to skip):" || true
+  [[ -n "${NOTIFICATIONS_SHOP_EMAIL_URL:-}" ]] && write_env NOTIFICATIONS_SHOP_EMAIL_URL "$NOTIFICATIONS_SHOP_EMAIL_URL"
+  ask_secret NOTIFICATIONS_INGEST_TOKEN "NOTIFICATIONS_INGEST_TOKEN, hidden (Enter to skip):" || true
+  [[ -n "${NOTIFICATIONS_INGEST_TOKEN:-}" ]] && write_env NOTIFICATIONS_INGEST_TOKEN "$NOTIFICATIONS_INGEST_TOKEN"
+  pause "Press Enter to continue"
+}
+
 stage_local_db() {
   stage "Local database"
   say "Applies the Drizzle migrations to your local D1 database (no Docker or server needed)."
@@ -479,9 +491,11 @@ stage_d1() {
 
 stage_worker_secrets() {
   stage "Cloudflare: Worker secrets"
-  say "Deploys fail until SHOPIFY_API_SECRET, FEATUREBASE_APP_ID and FEATUREBASE_SECRET"
-  say "are set on each Worker. Get the Featurebase values from your Featurebase org settings."
-  local envname config
+  say "Deploys fail until SHOPIFY_API_SECRET, FEATUREBASE_APP_ID, FEATUREBASE_SECRET and"
+  say "NOTIFICATIONS_INGEST_TOKEN are set on each Worker. Get the Featurebase values from your"
+  say "Featurebase org settings. NOTIFICATIONS_INGEST_TOKEN is the shopify-apps-notifications"
+  say "worker's ingest token: ask a project owner for it."
+  local envname config old_url
   for envname in staging production; do
     config="wrangler.$envname.jsonc"
     ENV_FILE=".env.$envname"
@@ -492,14 +506,22 @@ stage_worker_secrets() {
     [[ -n "${FEATUREBASE_APP_ID:-}" ]] && write_env FEATUREBASE_APP_ID "$FEATUREBASE_APP_ID"
     ask_secret FEATUREBASE_SECRET "FEATUREBASE_SECRET for $envname (hidden):" || true
     [[ -n "${FEATUREBASE_SECRET:-}" ]] && write_env FEATUREBASE_SECRET "$FEATUREBASE_SECRET"
+    # The URL is a plain var committed in the wrangler file; the token is a Worker secret.
+    old_url=$(jsonc_value "$config" NOTIFICATIONS_SHOP_EMAIL_URL)
+    NOTIFICATIONS_SHOP_EMAIL_URL=""
+    ask NOTIFICATIONS_SHOP_EMAIL_URL "NOTIFICATIONS_SHOP_EMAIL_URL for $envname (Enter keeps $old_url):" || true
+    replace_in "$old_url" "${NOTIFICATIONS_SHOP_EMAIL_URL:-$old_url}" "$config"
+    ask_secret NOTIFICATIONS_INGEST_TOKEN "NOTIFICATIONS_INGEST_TOKEN for $envname (hidden):" || true
+    [[ -n "${NOTIFICATIONS_INGEST_TOKEN:-}" ]] && write_env NOTIFICATIONS_INGEST_TOKEN "$NOTIFICATIONS_INGEST_TOKEN"
     if confirm "Upload these secrets to the $envname Worker (replaces any existing values)?"; then
       put_worker_secret "$config" SHOPIFY_API_SECRET "$SHOPIFY_API_SECRET"
       put_worker_secret "$config" FEATUREBASE_APP_ID "${FEATUREBASE_APP_ID:-}"
       put_worker_secret "$config" FEATUREBASE_SECRET "${FEATUREBASE_SECRET:-}"
+      put_worker_secret "$config" NOTIFICATIONS_INGEST_TOKEN "${NOTIFICATIONS_INGEST_TOKEN:-}"
     else
       SKIPPED+=("Worker secrets for $envname (pnpm exec wrangler secret put <NAME> --config $config)")
     fi
-    unset FEATUREBASE_APP_ID FEATUREBASE_SECRET
+    unset FEATUREBASE_APP_ID FEATUREBASE_SECRET NOTIFICATIONS_SHOP_EMAIL_URL NOTIFICATIONS_INGEST_TOKEN
   done
   pause "Press Enter to continue"
 }
@@ -628,7 +650,7 @@ printf '\n%sWhat are you setting up?%s\n' "$BOLD" "$RESET"
 printf '  1) Joining an existing project: local setup only\n'
 printf '  2) A new project from this template: Shopify apps, Cloudflare, GitHub, then local\n'
 read -r -p "  Choose 1 or 2 [1]: " choice || true
-if [[ "${choice:-1}" == 2 ]]; then MODE=project; TOTAL_STAGES=17; else MODE=local; TOTAL_STAGES=6; fi
+if [[ "${choice:-1}" == 2 ]]; then MODE=project; TOTAL_STAGES=18; else MODE=local; TOTAL_STAGES=7; fi
 
 banner "Shopify React Router starter: onboarding"
 
@@ -649,6 +671,7 @@ if [[ "$MODE" == project ]]; then
 fi
 stage_dev_app
 stage_featurebase_local
+stage_notifications_local
 stage_local_db
 stage_first_run
 
