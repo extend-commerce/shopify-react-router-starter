@@ -6,7 +6,9 @@
   // values (name, database, URL, log level) should differ.
   "name": "shopify-react-router-starter",
   "compatibility_date": "2026-01-01",
-  "compatibility_flags": ["nodejs_compat"],
+  // global_fetch_strictly_public: without it Cloudflare refuses a fetch to another Worker on our
+  // workers.dev subdomain (error 1042), and reports to shopify-apps-notifications never arrive.
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
   "main": "dist/server/index.js",
   "assets": {
     "directory": "dist/client",
