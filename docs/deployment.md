@@ -38,7 +38,11 @@ Once a custom domain is decided for an environment, uncomment and fill in that f
 block and update its `SHOPIFY_APP_URL` var to match (both files deploy to their `*.workers.dev`
 subdomain until then).
 
-## Deploying
+## Deploying by hand (owners only)
+
+CI deploys staging and production (see [Automated deploys](#automated-deploys-github-actions)). Run
+these only to recover from a broken pipeline, and only if you own the project. Claude Code is blocked
+from running them by `.claude/settings.json`, and other agents must not.
 
 ```bash
 pnpm run deploy:staging      # builds, then wrangler deploy --config wrangler.staging.jsonc

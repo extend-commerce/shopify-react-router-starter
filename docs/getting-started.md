@@ -15,6 +15,7 @@ This guide will walk you through setting up and running the Shopify React Router
 - [Node.js](https://nodejs.org/) (version specified in `.node-version` file)
 - [pnpm](https://pnpm.io/)
 - [Shopify CLI](https://shopify.dev/docs/apps/tools/cli)
+- [gitleaks](https://github.com/gitleaks/gitleaks#installing) (`brew install gitleaks`). Without it, commits are blocked, see [Git Hooks](./development-practices.md#git-hooks).
 
 ## Installation
 

@@ -6,6 +6,7 @@ It is built with React Router, TypeScript, and Vite, and uses Drizzle ORM for da
 
 - [Getting Started](./getting-started.md)
 - [Development Practices](./development-practices.md)
+- [Coding Guidelines](./coding-guidelines.md): the rules for writing code here, with [UI Guidelines](./ui-guidelines.md) for admin screens and copy
 - [Environment Variables](./environment-variables.md)
 - [Database](./database.md): the `session`, `shop` and `gdpr_request` tables and the install lifecycle
 - [Webhooks](./webhooks.md): subscriptions, Shop lifecycle topics and mandatory compliance (GDPR) handling
