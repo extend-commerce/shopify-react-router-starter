@@ -69,7 +69,7 @@
     // `wrangler secret put SHOPIFY_PARTNER_API_ACCESS_TOKEN --config wrangler.staging.jsonc`.
     "SHOPIFY_APP_HANDLE": "extend-rr-starter-staging",
     "SHOPIFY_APP_GID": "gid://shopify/App/427070783489",
-    "SHOPIFY_PARTNER_ORG_ID": "129009034",
+    "SHOPIFY_PARTNER_ORG_ID": "2198407",
   },
   // No custom route/domain has been decided yet (shopify.app.toml's application_url is still the
   // "https://example.com" scaffold default) — staging deploys to its *.workers.dev subdomain by
@@ -83,6 +83,9 @@
       "FEATUREBASE_APP_ID",
       "FEATUREBASE_SECRET",
       "SHOPIFY_PARTNER_API_ACCESS_TOKEN",
+      "SHOPIFY_APP_HANDLE",
+      "SHOPIFY_APP_GID",
+      "SHOPIFY_PARTNER_ORG_ID",
     ],
   },
 }

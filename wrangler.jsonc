@@ -19,11 +19,7 @@
     },
   ],
   // Shopify App Pricing. Blank means billing is not enforced locally. Override in `.env`.
-  "vars": {
-    "SHOPIFY_APP_HANDLE": "",
-    "SHOPIFY_APP_GID": "",
-    "SHOPIFY_PARTNER_ORG_ID": "",
-  },
+  "vars": {},
   // Allowlist of shell env copied into the Worker. The Shopify CLI injects the first
   // three; vite.config.ts maps HOST or APP_URL onto SHOPIFY_APP_URL. Anything else in
   // the shell stays out.
@@ -36,6 +32,9 @@
       "FEATUREBASE_APP_ID",
       "FEATUREBASE_SECRET",
       "SHOPIFY_PARTNER_API_ACCESS_TOKEN",
+      "SHOPIFY_APP_HANDLE",
+      "SHOPIFY_APP_GID",
+      "SHOPIFY_PARTNER_ORG_ID",
     ],
   },
 }
