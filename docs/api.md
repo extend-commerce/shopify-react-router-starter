@@ -70,7 +70,7 @@ Each surface's `procedures.ts` exports only builders that already check who is c
 - **Take the shop and customer from `ctx`, never from `input`.** `ctx` is verified by Shopify; anything in `input` is whatever the browser sent.
 - **Validate input with Zod** (`.input(z.object({...}))`). Never import Zod in an extension: it's server-side only and would bloat the bundle.
 - **Return plain data.** A `Date` arrives as a string, and the types say so.
-- **Throw `TRPCError` for expected failures:** `throw new TRPCError({ code: 'NOT_FOUND', message: 'No such wishlist.' })`. Common codes: `BAD_REQUEST`, `UNAUTHORIZED`, `FORBIDDEN`, `NOT_FOUND`. Anything else becomes a logged 500.
+- **Throw `TRPCError` for expected failures:** `throw new TRPCError({ code: 'NOT_FOUND', message: 'No such wishlist.' })`. Common codes: `BAD_REQUEST`, `UNAUTHORIZED`, `FORBIDDEN`, `NOT_FOUND`. Anything else becomes a logged 500, and the caller only sees "Something went wrong." An `INTERNAL_SERVER_ERROR` you throw yourself is hidden the same way.
 - **Storefront procedures use `ctx.admin` / `ctx.storefront`**, the clients the app proxy check returned. Both are `undefined` when the shop hasn't installed the app:
 
   ```ts
