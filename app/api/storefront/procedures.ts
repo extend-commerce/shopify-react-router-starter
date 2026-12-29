@@ -1,8 +1,9 @@
 import { initTRPC, TRPCError } from '@trpc/server';
 
+import { errorOptions } from '../error-format';
 import { type StorefrontContext } from './context';
 
-const t = initTRPC.context<StorefrontContext>().create();
+const t = initTRPC.context<StorefrontContext>().create(errorOptions);
 
 export const router = t.router;
 export const createCallerFactory = t.createCallerFactory;
