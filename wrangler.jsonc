@@ -18,8 +18,6 @@
       "migrations_dir": "./drizzle",
     },
   ],
-  // Shopify App Pricing. Blank means billing is not enforced locally. Override in `.env`.
-  "vars": {},
   // Allowlist of shell env copied into the Worker. The Shopify CLI injects the first
   // three; vite.config.ts maps HOST or APP_URL onto SHOPIFY_APP_URL. Anything else in
   // the shell stays out.

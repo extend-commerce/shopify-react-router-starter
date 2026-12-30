@@ -48,8 +48,8 @@ export interface PartnerActiveSubscription {
 /**
  * Asks the Partner API for a Shop's active subscription to the app. It covers Shopify App Pricing
  * and Billing API subscriptions alike. Each call is one live request, against the Partner API's
- * limit of four per second per client. The app's caller, `getAppSubscription`, deliberately reads
- * live every time (see `docs/billing.md`).
+ * limit of four per second per client. The app's caller, `getAppSubscription`, caches an active
+ * subscription for 60 seconds per Shop (see `docs/billing.md`).
  *
  * @param config The Partner API credentials and app GID.
  * @param shopGid The Shop's GID, `gid://shopify/Shop/{id}`.
