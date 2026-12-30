@@ -11,7 +11,11 @@ function getConfig() {
       default: shopifyApiProject({
         apiType: ApiType.Admin,
         apiVersion,
-        documents: ['./app/**/*.{js,ts,jsx,tsx}', './app/.server/**/*.{js,ts,jsx,tsx}'],
+        documents: [
+          './app/**/*.{js,ts,jsx,tsx}',
+          './app/.server/**/*.{js,ts,jsx,tsx}',
+          '!./app/lib/partner-api.server.ts',
+        ],
         outputDir: './app/types',
       }),
     },
