@@ -9,8 +9,9 @@ sends it to the plan page when it does not.
 
 1. Every `/app/*` request runs the `app.tsx` loader, which calls `getAppSubscription`
    (`app/server/billing.server.ts`).
-2. `app/lib/partner-api.server.ts` asks the Partner API `activeSubscription` query. The result is
-   read live every time and never cached.
+2. `app/lib/partner-api.server.ts` asks the Partner API `activeSubscription` query. An active
+   subscription is cached for 60 seconds per Shop in `getAppSubscription`; a Shop with no
+   subscription is checked live so a new subscription is seen immediately.
 3. With no subscription, the loader redirects to
    `https://admin.shopify.com/store/:store_handle/charges/:app_handle/pricing_plans` with
    `target: '_top'`, because that page is outside the embedded app frame.
@@ -19,14 +20,16 @@ sends it to the plan page when it does not.
 5. A throttled or failed Partner API call throws, so a paying merchant is never redirected because
    of an outage.
 
-Shopify App Pricing sends no subscription webhooks, and a live read means a cancellation or freeze
-takes effect on the merchant's next `/app` request.
+Shopify App Pricing sends no subscription webhooks. A cancellation or freeze is picked up when the
+60-second cache expires; a Shop with no subscription is re-checked on every `/app` request.
 
-## Billing is off until configured
+## Billing configuration
 
-While any of `SHOPIFY_APP_HANDLE`, `SHOPIFY_APP_GID`, `SHOPIFY_PARTNER_ORG_ID` or
-`SHOPIFY_PARTNER_API_ACCESS_TOKEN` is blank, the app does not enforce billing and logs a warning on
-each `/app` request. Deployed environments ship with these blank.
+Staging and production require all four values as Worker secrets. Each deployed wrangler file
+lists them under `secrets.required`, so `wrangler deploy` fails while any is unset.
+
+Locally, billing is not enforced while any of the four is blank and the app logs a warning on each
+`/app` request, so a checkout runs without Partner API credentials.
 
 ## Setup
 
@@ -44,13 +47,14 @@ each `/app` request. Deployed environments ship with these blank.
    | `SHOPIFY_PARTNER_ORG_ID`           | The Partner ID from the Partner Dashboard URL (not the Dev Dashboard id) |
    | `SHOPIFY_PARTNER_API_ACCESS_TOKEN` | The Partner API client token (secret)                                    |
 
-   Locally, put them in `.env`. Deployed, set the first three under `vars` in the wrangler file and
-   the token with `wrangler secret put SHOPIFY_PARTNER_API_ACCESS_TOKEN --config wrangler.<env>.jsonc`.
+   Locally, put them in `.env`. Deployed, all four are Worker secrets: set each with
+   `wrangler secret put <NAME> --config wrangler.<env>.jsonc`.
 
 ## Limits
 
 - Only public apps work with the Partner API `activeSubscription` query.
-- The Partner API allows four requests per second per client, and every `/app` request makes one
-  call. A throttled call fails the request (it does not redirect). If traffic approaches that
-  limit, add a short-lived cache in `getAppSubscription`.
+- The Partner API allows four requests per second per client. Active subscriptions are cached for
+  60 seconds per Shop; a Shop with no subscription is checked on every `/app` request. If traffic
+  from unsubscribed Shops approaches the limit, raise `SUBSCRIPTION_CACHE_TTL_MS` or cache a
+  missing subscription briefly.
 - To gate a feature by plan, read `planHandle` from `getAppSubscription`.

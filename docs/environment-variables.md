@@ -23,8 +23,8 @@ local-only. Nothing in it is uploaded, and a newcomer does not need one to run `
 | `SHOPIFY_API_SECRET`                          | Shopify CLI, required                                         | `wrangler secret put`, required at deploy                 |
 | `SCOPES`                                      | Shopify CLI, required                                         | plain `var` in both wrangler files                        |
 | `SHOPIFY_APP_URL`                             | mapped from `HOST` or `APP_URL` in `vite.config.ts`, required | plain `var` in both wrangler files                        |
-| `SHOPIFY_APP_HANDLE`, `SHOPIFY_APP_GID`, `SHOPIFY_PARTNER_ORG_ID` | blank in `wrangler.jsonc`, override in `.env` | plain `vars`, blank until billing is set up (see [billing.md](./billing.md)) |
-| `SHOPIFY_PARTNER_API_ACCESS_TOKEN`            | blank in `wrangler.jsonc`, override in `.env`                 | `wrangler secret put`, optional; billing is off while blank |
+| `SHOPIFY_APP_HANDLE`, `SHOPIFY_APP_GID`, `SHOPIFY_PARTNER_ORG_ID` | blank in `wrangler.jsonc`, override in `.env` | `wrangler secret put`, required at deploy (see [billing.md](./billing.md)) |
+| `SHOPIFY_PARTNER_API_ACCESS_TOKEN`            | blank in `wrangler.jsonc`, override in `.env` | `wrangler secret put`, required at deploy; billing is off locally while blank |
 | `NODE_ENV`                                    | unset on the Worker                                           | plain `var`: `staging` or `production`                    |
 | `POSTHOG_API_HOST`, `POSTHOG_PROJECT_API_KEY` | unset                                                         | optional plain `vars` on production only; blank means off |
 
@@ -73,6 +73,10 @@ A value that grants access or signs requests is a secret (the Shopify API secret
 signing keys). Public identifiers and plain configuration are `vars` (the client id, scopes, the
 app URL, `NODE_ENV`, the PostHog host and project key).
 
+The Shopify App Pricing handle, app GID and Partner org ID are stored as Worker secrets even though
+they are identifiers: they are environment-specific, and keeping them out of `vars` lets the starter
+ship no app values and `secrets.required` enforce them.
+
 ### Plain values: `vars`
 
 Add the key to the `vars` block of each environment that should have it, with that environment's
@@ -95,8 +99,9 @@ wrangler secret put SHOPIFY_API_SECRET --config wrangler.production.jsonc
 Wrangler prompts for the value, stores it encrypted, and deploys it without a code deploy.
 Secrets persist across later `wrangler deploy`s. The app reads them through `process.env`.
 
-Both deployed files list `SHOPIFY_API_SECRET` under `secrets.required`. `wrangler deploy` fails
-while that secret is unset.
+Both deployed files list their required secrets under `secrets.required` (the Shopify API secret,
+the Featurebase credentials and the four Shopify App Pricing values). `wrangler deploy` fails while
+any of them is unset.
 
 ```bash
 wrangler secret list --config wrangler.staging.jsonc

@@ -267,16 +267,6 @@ replace_in() {
   done
 }
 
-# set_wrangler_var FILE KEY VALUE replaces a `"KEY": "..."` var in a wrangler file.
-# Needed for the blank App Pricing vars: they hold the same "" value, so replace_in
-# cannot tell them apart. Skips empty values, so one prompt can feed several files.
-set_wrangler_var() {
-  local file="$1" key="$2" value="$3"
-  [[ -f "$file" && -n "$value" ]] || return 0
-  KEY="$key" VALUE="$value" perl -pi -e 's/^(\s*"\Q$ENV{KEY}\E":\s*)"[^"]*"/$1"$ENV{VALUE}"/' "$file"
-  [[ " ${TOUCHED_FILES[*]:-} " == *" $file "* ]] || TOUCHED_FILES+=("$file")
-}
-
 toml_value() { grep -E "^$2 *=" "$1" | head -n1 | cut -d'"' -f2; }
 jsonc_value() { grep -E "\"$2\":" "$1" | grep -v '^ *//' | head -n1 | cut -d'"' -f4; }
 
@@ -350,7 +340,7 @@ stage_featurebase_local() {
 
 stage_billing_local() {
   stage "Shopify App Pricing (optional locally)"
-  say "Billing stays off while any of these four is blank, so you can skip this."
+  say "Billing is optional locally: it stays off while any of these four is blank, so you can skip this."
   say "Fill them in to test the plan gate against your own dev app."
   note "The Partner API client needs the 'Manage apps' permission and is org-wide,"
   note "so the org id and token are the same for every app you set up."
@@ -511,7 +501,7 @@ stage_d1() {
 stage_worker_secrets() {
   stage "Cloudflare: Worker secrets"
   say "Deploys fail until SHOPIFY_API_SECRET, FEATUREBASE_APP_ID and FEATUREBASE_SECRET"
-  say "are set on each Worker. Get the Featurebase values from your Featurebase org settings."
+  say "are set on each Worker (plus the billing secrets in the next stage)."
   local envname config
   for envname in staging production; do
     config="wrangler.$envname.jsonc"
@@ -537,10 +527,11 @@ stage_worker_secrets() {
 
 stage_billing_deployed() {
   stage "Shopify App Pricing: staging and production"
-  say "Billing stays off in an environment while these are blank, so you can skip this."
+  say "Deployed environments require all four billing values as Worker secrets."
+  say "Deploys fail until each environment has its handle and GID set."
   say "Staging and production are separate apps, so each needs its own handle and GID."
   say "The Partner API client is org-wide: one org id and token cover both."
-  note "The token is a secret (it authenticates as your org), so it is never a var."
+  note "All four are secrets, never vars in the wrangler files."
   ENV_FILE=.env.staging
   ask SHOPIFY_PARTNER_ORG_ID "SHOPIFY_PARTNER_ORG_ID, the Partner ID from the dashboard URL:" || true
   [[ -n "${SHOPIFY_PARTNER_ORG_ID:-}" ]] && write_env SHOPIFY_PARTNER_ORG_ID "$SHOPIFY_PARTNER_ORG_ID"
@@ -557,9 +548,9 @@ stage_billing_deployed() {
     ask SHOPIFY_APP_GID "SHOPIFY_APP_GID for $envname, gid://shopify/App/{id}:" || true
     [[ -n "${SHOPIFY_APP_HANDLE:-}" ]] && write_env SHOPIFY_APP_HANDLE "$SHOPIFY_APP_HANDLE"
     [[ -n "${SHOPIFY_APP_GID:-}" ]] && write_env SHOPIFY_APP_GID "$SHOPIFY_APP_GID"
-    set_wrangler_var "$config" SHOPIFY_APP_HANDLE "${SHOPIFY_APP_HANDLE:-}"
-    set_wrangler_var "$config" SHOPIFY_APP_GID "${SHOPIFY_APP_GID:-}"
-    set_wrangler_var "$config" SHOPIFY_PARTNER_ORG_ID "${SHOPIFY_PARTNER_ORG_ID:-}"
+    put_worker_secret "$config" SHOPIFY_APP_HANDLE "${SHOPIFY_APP_HANDLE:-}"
+    put_worker_secret "$config" SHOPIFY_APP_GID "${SHOPIFY_APP_GID:-}"
+    put_worker_secret "$config" SHOPIFY_PARTNER_ORG_ID "${SHOPIFY_PARTNER_ORG_ID:-}"
     put_worker_secret "$config" SHOPIFY_PARTNER_API_ACCESS_TOKEN "${SHOPIFY_PARTNER_API_ACCESS_TOKEN:-}"
     unset SHOPIFY_APP_HANDLE SHOPIFY_APP_GID
   done

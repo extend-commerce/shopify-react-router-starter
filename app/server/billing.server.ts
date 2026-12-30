@@ -18,8 +18,8 @@ export type AppSubscription = PartnerActiveSubscription;
 /**
  * Reads the billing settings from the environment.
  *
- * @returns The settings, or `null` while any of them is blank. Billing is then not enforced, so a
- * checkout of the starter without Partner API credentials still runs.
+ * @returns The settings, or `null` while any of them is blank. Deployed environments require all
+ * four as Worker secrets; locally a blank value leaves billing unenforced.
  */
 export function getBillingConfig(env: NodeJS.ProcessEnv = process.env): BillingConfig | null {
   const orgId = env.SHOPIFY_PARTNER_ORG_ID;
@@ -41,9 +41,19 @@ export function planSelectionUrl(domain: string, appHandle: string): string {
   return `https://admin.shopify.com/store/${storeHandle}/charges/${appHandle}/pricing_plans`;
 }
 
+const SUBSCRIPTION_CACHE_TTL_MS = 60_000;
+
+interface CachedSubscription {
+  subscription: AppSubscription;
+  expiresAt: number;
+}
+
+const activeSubscriptionCache = new Map<string, CachedSubscription>();
+
 /**
- * Reads the Shop's active App Subscription live from the Partner API. Nothing is cached, so every
- * call is one Partner API request (limited to four per second per client).
+ * Reads the Shop's active App Subscription from the Partner API. An active subscription is cached
+ * for 60 seconds per Shop; a missing subscription and failures are not cached, so a merchant who
+ * just paid is seen on the next request.
  *
  * @param shop The Shop from the authenticated admin request.
  * @param config The billing settings.
@@ -55,5 +65,17 @@ export async function getAppSubscription(
   shop: Pick<Shop, 'id'>,
   config: PartnerApiConfig,
 ): Promise<AppSubscription | null> {
-  return fetchActiveSubscription(config, `gid://shopify/Shop/${shop.id}`);
+  const cacheKey = `${config.orgId}:${config.appGid}:${shop.id}`;
+  const cached = activeSubscriptionCache.get(cacheKey);
+  if (cached && cached.expiresAt > Date.now()) return cached.subscription;
+  activeSubscriptionCache.delete(cacheKey);
+
+  const subscription = await fetchActiveSubscription(config, `gid://shopify/Shop/${shop.id}`);
+  if (subscription) {
+    activeSubscriptionCache.set(cacheKey, {
+      subscription,
+      expiresAt: Date.now() + SUBSCRIPTION_CACHE_TTL_MS,
+    });
+  }
+  return subscription;
 }

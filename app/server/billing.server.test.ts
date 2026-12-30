@@ -1,5 +1,5 @@
 import { fetchActiveSubscription } from 'app/lib/partner-api.server';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { getAppSubscription, getBillingConfig, planSelectionUrl } from './billing.server';
 
@@ -44,22 +44,57 @@ describe('planSelectionUrl', () => {
 });
 
 describe('getAppSubscription', () => {
-  it('reads the subscription live from the Partner API by Shop GID', async () => {
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.clearAllMocks();
+  });
+
+  it('reads an active subscription from the Partner API by Shop GID on a cache miss', async () => {
     vi.mocked(fetchActiveSubscription).mockResolvedValueOnce(subscription);
 
     await expect(getAppSubscription({ id: 42 }, config)).resolves.toEqual(subscription);
     expect(fetchActiveSubscription).toHaveBeenCalledWith(config, 'gid://shopify/Shop/42');
   });
 
-  it('returns null when Shopify confirms there is no subscription', async () => {
-    vi.mocked(fetchActiveSubscription).mockResolvedValueOnce(null);
+  it('caches an active subscription for 60 seconds', async () => {
+    vi.useFakeTimers();
+    vi.mocked(fetchActiveSubscription).mockResolvedValueOnce(subscription);
 
-    await expect(getAppSubscription({ id: 42 }, config)).resolves.toBeNull();
+    await expect(getAppSubscription({ id: 43 }, config)).resolves.toEqual(subscription);
+    await expect(getAppSubscription({ id: 43 }, config)).resolves.toEqual(subscription);
+    expect(fetchActiveSubscription).toHaveBeenCalledTimes(1);
   });
 
-  it('propagates a Partner API failure', async () => {
-    vi.mocked(fetchActiveSubscription).mockRejectedValueOnce(new Error('throttled'));
+  it('re-reads an active subscription after 60 seconds', async () => {
+    vi.useFakeTimers();
+    vi.mocked(fetchActiveSubscription)
+      .mockResolvedValueOnce(subscription)
+      .mockResolvedValueOnce({ ...subscription, planHandle: 'basic' });
 
-    await expect(getAppSubscription({ id: 42 }, config)).rejects.toThrow('throttled');
+    await expect(getAppSubscription({ id: 44 }, config)).resolves.toEqual(subscription);
+    vi.advanceTimersByTime(60_001);
+    await expect(getAppSubscription({ id: 44 }, config)).resolves.toEqual({
+      ...subscription,
+      planHandle: 'basic',
+    });
+    expect(fetchActiveSubscription).toHaveBeenCalledTimes(2);
+  });
+
+  it('does not cache a Shop with no subscription', async () => {
+    vi.mocked(fetchActiveSubscription).mockResolvedValue(null);
+
+    await expect(getAppSubscription({ id: 45 }, config)).resolves.toBeNull();
+    await expect(getAppSubscription({ id: 45 }, config)).resolves.toBeNull();
+    expect(fetchActiveSubscription).toHaveBeenCalledTimes(2);
+  });
+
+  it('does not cache a Partner API failure', async () => {
+    vi.mocked(fetchActiveSubscription)
+      .mockRejectedValueOnce(new Error('throttled'))
+      .mockResolvedValueOnce(subscription);
+
+    await expect(getAppSubscription({ id: 46 }, config)).rejects.toThrow('throttled');
+    await expect(getAppSubscription({ id: 46 }, config)).resolves.toEqual(subscription);
+    expect(fetchActiveSubscription).toHaveBeenCalledTimes(2);
   });
 });
