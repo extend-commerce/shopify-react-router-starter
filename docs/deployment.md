@@ -90,8 +90,8 @@ Staging and production are separate Shopify apps: `shopify.app.staging.toml` and
      Shopify app
    - variable `CLOUDFLARE_ACCOUNT_ID`
 2. Add required reviewers to `production`. That approval is the gate before production deploys.
-3. Protect `dev` and `main`: require PRs and the `Branch flow`, `Lint`, `Format`, `Typecheck`
-   and `Test` checks.
+3. Protect `dev` and `main`: require PRs and the `Branch flow` and `Checks` checks. `Checks` is
+   the one CI job that runs lint, format, typecheck and tests as separate steps.
 
 If a production run fails after the Shopify deploy (for example while tagging), tag the merge
 commit by hand rather than re-running: re-running would try to create the same Shopify version
